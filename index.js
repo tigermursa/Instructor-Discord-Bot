@@ -160,6 +160,24 @@ client.once(Events.ClientReady, async (c) => {
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
+  const mentionsOtherUser = message.mentions.users.some(
+    (u) => u.id !== client.user?.id,
+  );
+  if (mentionsOtherUser) return;
+
+  if ((message.mentions.roles?.size ?? 0) > 0) return;
+
+  if (message.reference?.messageId) {
+    try {
+      const referenced = await message.channel.messages.fetch(
+        message.reference.messageId,
+      );
+      if (referenced.author.id !== client.user?.id) return;
+    } catch {
+      return;
+    }
+  }
+
   const cleaned = message.content
     .replace(/<@!?\d+>/g, ' ')
     .replace(/<@&\d+>/g, ' ')
@@ -192,12 +210,6 @@ client.on(Events.MessageCreate, async (message) => {
   }
 
   if (!answer) {
-    answer = await askGemini(query);
-  }
-
-  if (answer) {
-    await message.reply(answer);
-  } else {
     const questionKeywords = [
       'ki', 'kivabe', 'kivhabe', 'kobe', 'kothay', 'keno', 'kan', 'help',
       'sahajjo', 'problem', 'somossa',
@@ -207,7 +219,12 @@ client.on(Events.MessageCreate, async (message) => {
       message.content.includes('?') ||
       questionKeywords.some((keyword) => query.includes(keyword.toLowerCase()));
     if (!looksLikeQuestion) return;
+    answer = await askGemini(query);
+  }
 
+  if (answer) {
+    await message.reply(answer);
+  } else {
     await message.reply(
       `${message.author} আপনার প্রশ্নটি পেয়েছি। এর উত্তরটি এই মুহূর্তে আমার কাছে নেই। অনুগ্রহ করে অপেক্ষা করুন, মেন্টর এসে উত্তরটি দিয়ে দেবেন। ধন্যবাদ।`
     );
