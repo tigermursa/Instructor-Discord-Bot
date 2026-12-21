@@ -9,6 +9,17 @@ function stripVowels(str) {
   return str.toLowerCase().replace(/[aeiou]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+const REMINDER_MESSAGES = [
+  "@everyone ⏰ সময় দ্রুত বয়ে যাচ্ছে! Assignment 9 ও 10 শেষ করে ফেলুন আজই।\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন — ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলেই SCIC-তে যাওয়ার সুযোগ। এই সুযোগ হাতছাড়া করবেন না, job আর income-এর দরজা খুলে যাবে!",
+  "@everyone 🚀 Assignment 9 ও 10 এখনো বাকি? চিন্তা নেই, আজই শুরু করুন!\nAI আর OpenCode-এর সাহায্যে দ্রুত assignment শেষ করে ফেলা যায়। ২৮ ডিসেম্বর (28 December) deadline — শেষ করলেই SCIC, job, income — অনেক কিছুই আপনার হাতের কাছে!",
+  "@everyone 💪 ছোট ছোট করে এগোলেই Assignment 9 ও 10 শেষ হয়ে যাবে।\nAI, OpenCode ব্যবহার করে দ্রুত কাজ এগিয়ে নিন। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করুন — SCIC-তে যাওয়ার সুযোগ, job আর income-এর সম্ভাবনা আপনারই অপেক্ষায়!",
+  "@everyone 🎯 নিজের লক্ষ্য মনে আছে তো? Assignment 9 ও 10 শেষ করা এখনই দরকার।\nOpenCode আর AI ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) deadline পার হওয়ার আগেই শেষ করলে SCIC, career, job আর income — সব সুযোগ আপনার সামনে!",
+  "@everyone 🔥 Deadline কাছাকাছি! Assignment 9 ও 10 শেষ করতে আর দেরি করবেন না।\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলেই SCIC-তে যাওয়ার সুযোগ — এই সুযোগ হাতছাড়া করবেন না, job আর income আপনারই হবে!",
+  "@everyone 🌱 আজ একটু সময় দিন, কাল অনেকটা এগিয়ে যাবেন।\nAssignment 9 ও 10 শেষ করতে AI আর OpenCode আপনার কাজ অনেক সহজ করে দিতে পারে। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করে SCIC-তে যান — job, income আর নিজের ভবিষ্যতের জন্য এটা বড় এক ধাপ!",
+  "@everyone ✨ স্বপ্নের SCIC কাছাকাছি, শুধু Assignment 9 ও 10 শেষ বাকি!\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) deadline — সময়মতো শেষ করলেই job, income আর SCIC-তে যাওয়ার সুযোগ আপনার হাতের মুঠোয়!",
+  "@everyone 🏆 নিজেকে প্রমাণ করার সময় এখনই! Assignment 9 ও 10 শেষ করে ফেলুন।\nAI আর OpenCode-এর সাহায্যে দ্রুত assignment শেষ করা সম্ভব। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলে SCIC, job আর income — ভালো ভবিষ্যৎ আপনারই অপেক্ষায় আছে!",
+];
+
 // answers.json কে script-এর পাশে খোঁজো, working directory-তে নয়
 const answersPath = path.join(import.meta.dirname, "answers.json");
 const rawAnswers = JSON.parse(fs.readFileSync(answersPath, "utf-8"));
@@ -103,8 +114,47 @@ const client = new Client({
   ],
 });
 
-client.once(Events.ClientReady, (c) => {
+client.once(Events.ClientReady, async (c) => {
   console.log(`Logged in as ${c.user.tag}`);
+
+  const REMINDER_CHANNEL_ID = process.env.REMINDER_CHANNEL_ID?.trim() || "";
+  const reminderEnabled =
+    (process.env.REMINDER_ENABLED || "true").trim().toLowerCase() !== "false";
+  let hours = Number(process.env.REMINDER_INTERVAL_HOURS);
+  if (!Number.isFinite(hours) || hours <= 0) hours = 6;
+
+  if (!reminderEnabled || !REMINDER_CHANNEL_ID) {
+    console.log("Reminder scheduler disabled.");
+    return;
+  }
+
+  const intervalMs = hours * 60 * 60 * 1000;
+
+  const channel = await client.channels.fetch(REMINDER_CHANNEL_ID).catch(() => null);
+  if (!channel?.isTextBased?.()) {
+    console.log("Reminder channel not found or not text-based.");
+    return;
+  }
+
+  let lastReminderIndex = -1;
+  async function sendReminder() {
+    let index;
+    do {
+      index = Math.floor(Math.random() * REMINDER_MESSAGES.length);
+    } while (REMINDER_MESSAGES.length > 1 && index === lastReminderIndex);
+    lastReminderIndex = index;
+
+    try {
+      await channel.send(REMINDER_MESSAGES[index]);
+    } catch (err) {
+      console.warn(
+        `Reminder send failed (status: ${err?.status ?? err?.code ?? "unknown"}).`,
+      );
+    }
+  }
+
+  const timer = setInterval(sendReminder, intervalMs);
+  console.log(`Reminder scheduler started (every ${hours}h) for channel ${REMINDER_CHANNEL_ID}.`);
 });
 
 client.on(Events.MessageCreate, async (message) => {
