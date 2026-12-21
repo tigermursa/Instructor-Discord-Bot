@@ -2,6 +2,8 @@
 
 Starter Students: Submitted assignment & Assignment 10 not submitted
 
+## Updated Schedule
+
 - Dec 15: Milestone 10 Kickoff — Guideline Session
 - Dec 17: Live Session 01 — Project Part 1
 - Dec 18: Practice Day
@@ -12,7 +14,16 @@ Starter Students: Submitted assignment & Assignment 10 not submitted
 - Dec 23 – 27: Assignment 10 — Day 1 to 5
 - Dec 28: Assignment 10 — Day 6 (Final Day)
 
-# Life (Mission SCIC) — FAQ
+## Important Notes
+
+- 22 December Final Session এবং Assignment 10 Release (8:00 PM) — কোনোভাবেই মিস করবেন না।
+- Assignment 10-এর project: Bikroy.com-এর মতো পুরোনো/ব্যবহৃত পণ্য কেনাবেচার প্ল্যাটফর্ম।
+- Assignment 10-এর নতুন topics: Backend Modular Pattern এবং Chatbot API — এগুলো Session 1 ও Session 2-তে cover করা হয়েছে।
+- SCIC-তে যেতে হলে 28 December-এর মধ্যে সব assignment শেষ করতেই হবে। 28 December-এর পরে আর কোনো সুযোগ থাকবে না।
+- Submission-এ দিতে হবে: Code: MISSION SCIC, Category: 009, Admin Email, Admin Password, Live Site Link, GitHub Repository Server, GitHub Repository Client, অন্য role-এর credentials, এবং client/server-এর .env file.
+- Marks: 60 পেতে Life ব্যবহার করতে হবে। Life + Code ব্যবহার করলে 60-এ গণনা হবে। শুধু Code ব্যবহার করলে 50-এ গণনা হবে। Code: MISSION SCIC (ফর্মে MISSION_SCIC লেখা থাকলেও একই কোড)।
+
+## Life (Mission SCIC) — FAQ
 
 আপনাদের অনেকের সঙ্গে কথা বলে বুঝতে পেরেছি, Life ব্যবহার নিয়ে অনেকের মধ্যেই কিছুটা বিভ্রান্তি রয়েছে। তাই বিষয়গুলো নিয়ে আপনাদের সাধারণ কিছু প্রশ্নের উত্তর পরিষ্কারভাবে তুলে ধরছি।
 
@@ -35,3 +46,10 @@ Starter Students: Submitted assignment & Assignment 10 not submitted
 আশা করি, Life নিয়ে আপনাদের বেশিরভাগ প্রশ্নের উত্তর পরিষ্কার হয়েছে। এর বাইরেও কোনো প্রশ্ন বা বিভ্রান্তি থাকলে নির্দ্বিধায় জানাতে পারেন। উত্তর দেওয়ার চেষ্টা করব।
 
 ধন্যবাদ সবাইকে।
+
+## Exam / Time Management FAQ
+
+- পরীক্ষার চাপ থাকলেও 28 December-এর আগে submit দিতেই হবে। প্রতিদিন অন্তত ১ ঘণ্টা সময় বের করে হলেও Assignment 9 ও 10-এর কাজ এগিয়ে রাখুন।
+- পরীক্ষা শেষের ৩ দিনের ভরসায় না থেকে এখন থেকেই প্রতিদিন কিছু কিছু করে এগিয়ে রাখুন।
+- Assignment 10-এর জন্য নতুন করে শিখতে হবে Backend Modular Pattern এবং Chatbot API; এগুলো Session 1 ও Session 2-তে cover করা হয়েছে।
+- Assignment 9 এখনো submit না করলে কোথায় আটকে আছেন support session-এ জানান; সমস্যায় আটকে বসে থাকবেন না।
