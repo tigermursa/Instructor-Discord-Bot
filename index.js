@@ -9,6 +9,14 @@ function stripVowels(str) {
   return str.toLowerCase().replace(/[aeiou]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+function isMentorUser(u) {
+  return (
+    (u.username || '').toLowerCase().replace(/[\s_]/g, '') === 'mursalinhossain' ||
+    (u.globalName || '').toLowerCase() === 'mursalin hossain' ||
+    (u.displayName || '').toLowerCase() === 'mursalin hossain'
+  );
+}
+
 const REMINDER_MESSAGES = [
   "@everyone ⏰ সময় দ্রুত বয়ে যাচ্ছে! Assignment 9 ও 10 শেষ করে ফেলুন আজই।\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন — ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলেই SCIC-তে যাওয়ার সুযোগ। এই সুযোগ হাতছাড়া করবেন না, job আর income-এর দরজা খুলে যাবে!",
   "@everyone 🚀 Assignment 9 ও 10 এখনো বাকি? চিন্তা নেই, আজই শুরু করুন!\nAI আর OpenCode-এর সাহায্যে দ্রুত assignment শেষ করে ফেলা যায়। ২৮ ডিসেম্বর (28 December) deadline — শেষ করলেই SCIC, job, income — অনেক কিছুই আপনার হাতের কাছে!",
@@ -160,21 +168,29 @@ client.once(Events.ClientReady, async (c) => {
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
-  const mentionsOtherUser = message.mentions.users.some(
-    (u) => u.id !== client.user?.id,
-  );
-  if (mentionsOtherUser) return;
+  const botMentioned = !!client.user && message.mentions.users.has(client.user.id);
+  const mentorMentioned =
+    message.mentions.users.some(isMentorUser) ||
+    /@mursalin\s+hossain/i.test(message.content);
 
-  if ((message.mentions.roles?.size ?? 0) > 0) return;
-
-  if (message.reference?.messageId) {
+  let replyToBot = false;
+  if (!botMentioned && !mentorMentioned && client.user && message.reference?.messageId) {
     try {
-      const referenced = await message.channel.messages.fetch(
-        message.reference.messageId,
-      );
-      if (referenced.author.id !== client.user?.id) return;
-    } catch {
-      return;
+      const referenced = await message.channel.messages.fetch(message.reference.messageId);
+      replyToBot = referenced.author.id === client.user.id;
+    } catch { replyToBot = false; }
+  }
+
+  const explicitlyAddressed = botMentioned || mentorMentioned || replyToBot;
+
+  if (!explicitlyAddressed) {
+    if (message.mentions.users.some((u) => u.id !== client.user?.id)) return;
+    if ((message.mentions.roles?.size ?? 0) > 0) return;
+    if (message.reference?.messageId) {
+      try {
+        const referenced = await message.channel.messages.fetch(message.reference.messageId);
+        if (referenced.author.id !== client.user?.id) return;
+      } catch { return; }
     }
   }
 
@@ -185,15 +201,13 @@ client.on(Events.MessageCreate, async (message) => {
   const query = cleaned.trim().toLowerCase();
 
   if (query.length < 3) return;
-  if (['!', '/', '.', '?', '#'].some((prefix) => message.content.startsWith(prefix))) return;
+  if (['!', '/', '.', '?', '#'].some((p) => message.content.startsWith(p))) return;
 
   let answer = answers[query];
 
   if (!answer) {
     const results = fuse.search(query);
-    if (results.length > 0 && results[0].score <= 0.4) {
-      answer = results[0].item.answer;
-    }
+    if (results.length > 0 && results[0].score <= 0.4) answer = results[0].item.answer;
   }
 
   if (!answer) {
@@ -210,15 +224,7 @@ client.on(Events.MessageCreate, async (message) => {
   }
 
   if (!answer) {
-    const questionKeywords = [
-      'ki', 'kivabe', 'kivhabe', 'kobe', 'kothay', 'keno', 'kan', 'help',
-      'sahajjo', 'problem', 'somossa',
-      'কি', 'কী', 'কিভাবে', 'কবে', 'কোথায়', 'কেন', 'সমস্যা', 'সাহায্য',
-    ];
-    const looksLikeQuestion =
-      message.content.includes('?') ||
-      questionKeywords.some((keyword) => query.includes(keyword.toLowerCase()));
-    if (!looksLikeQuestion) return;
+    if (!explicitlyAddressed) return;
     answer = await askGemini(query);
   }
 
