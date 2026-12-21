@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { GoogleGenAI } from "@google/genai";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import Fuse from "fuse.js";
 
@@ -114,6 +115,26 @@ async function askGemini(query) {
   }
 }
 
+async function generateReminderMessage() {
+  if (!ai) return null;
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  try {
+    const response = await ai.models.generateContent({
+      model,
+      contents: `Today's date: ${new Date().toISOString().slice(0, 10)}\n\nKNOWLEDGE:\n${knowledge}\n\nWrite one fresh reminder now.`,
+      config: {
+        systemInstruction: "You write one fresh, short Bengali motivational Discord reminder for a coding bootcamp. Must start with @everyone. Remind about Assignment 9 & 10, 28 December SCIC deadline, using AI/OpenCode to finish assignments fast, and job/income motivation. Use the KNOWLEDGE section for accurate dates/rules and today's date. Max 3 short lines. Discord-friendly. At most one emoji. No markdown links. Never mention Gemini or being an AI. Do not invent rules/dates beyond KNOWLEDGE.",
+        maxOutputTokens: 256,
+      },
+    });
+    return response.text?.trim() || null;
+  } catch (err) {
+    const status = err?.status ?? err?.code ?? "unknown";
+    console.warn(`Gemini reminder generation failed (status: ${status}); using fallback.`);
+    return null;
+  }
+}
+
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -146,14 +167,19 @@ client.once(Events.ClientReady, async (c) => {
 
   let lastReminderIndex = -1;
   async function sendReminder() {
-    let index;
-    do {
-      index = Math.floor(Math.random() * REMINDER_MESSAGES.length);
-    } while (REMINDER_MESSAGES.length > 1 && index === lastReminderIndex);
-    lastReminderIndex = index;
+    let reminderText = await generateReminderMessage();
+
+    if (!reminderText) {
+      let index;
+      do {
+        index = Math.floor(Math.random() * REMINDER_MESSAGES.length);
+      } while (REMINDER_MESSAGES.length > 1 && index === lastReminderIndex);
+      lastReminderIndex = index;
+      reminderText = REMINDER_MESSAGES[index];
+    }
 
     try {
-      await channel.send(REMINDER_MESSAGES[index]);
+      await channel.send(reminderText);
     } catch (err) {
       console.warn(
         `Reminder send failed (status: ${err?.status ?? err?.code ?? "unknown"}).`,
@@ -161,8 +187,44 @@ client.once(Events.ClientReady, async (c) => {
     }
   }
 
-  const timer = setInterval(sendReminder, intervalMs);
-  console.log(`Reminder scheduler started (every ${hours}h) for channel ${REMINDER_CHANNEL_ID}.`);
+  const useInterval =
+    (process.env.REMINDER_USE_INTERVAL || "true").trim().toLowerCase() !== "false";
+  if (useInterval) {
+    const timer = setInterval(sendReminder, intervalMs);
+    console.log(`Reminder scheduler started (every ${hours}h) for channel ${REMINDER_CHANNEL_ID}.`);
+  } else {
+    console.log("Reminder interval scheduler disabled (REMINDER_USE_INTERVAL=false); external cron will trigger reminders.");
+  }
+
+  if (process.env.CRON_SECRET) {
+    const cronSecret = process.env.CRON_SECRET;
+    const port = process.env.PORT || process.env.SERVER_PORT || 3000;
+    const server = http.createServer(async (req, res) => {
+      try {
+        const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+        if (req.method === "GET" && url.pathname === "/cron/reminder") {
+          if (url.searchParams.get("key") !== cronSecret) {
+            res.writeHead(403);
+            return res.end("forbidden");
+          }
+          await sendReminder();
+          res.writeHead(200, { "Content-Type": "text/plain" });
+          return res.end("ok");
+        }
+        res.writeHead(404);
+        return res.end("not found");
+      } catch (err) {
+        console.warn(
+          `Cron reminder failed (status: ${err?.status ?? err?.code ?? "unknown"}).`,
+        );
+        if (!res.headersSent) res.writeHead(500);
+        return res.end("error");
+      }
+    });
+    server.listen(port, () => {
+      console.log(`Cron reminder server listening on port ${port}.`);
+    });
+  }
 });
 
 client.on(Events.MessageCreate, async (message) => {
