@@ -9,14 +9,6 @@ function stripVowels(str) {
   return str.toLowerCase().replace(/[aeiou]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-function isMentorUser(u) {
-  return (
-    (u.username || '').toLowerCase().replace(/[\s_]/g, '') === 'mursalinhossain' ||
-    (u.globalName || '').toLowerCase() === 'mursalin hossain' ||
-    (u.displayName || '').toLowerCase() === 'mursalin hossain'
-  );
-}
-
 // answers.json কে script-এর পাশে খোঁজো, working directory-তে নয়
 const answersPath = path.join(import.meta.dirname, "answers.json");
 const rawAnswers = JSON.parse(fs.readFileSync(answersPath, "utf-8"));
@@ -103,19 +95,6 @@ async function askGemini(query) {
   }
 }
 
-const FOLLOWUP_WINDOW_MS = 3 * 60 * 1000;
-const sessions = new Map();
-
-const cleanupTimer = setInterval(() => {
-  const now = Date.now();
-  for (const [key, timestamp] of sessions) {
-    if (now - timestamp > FOLLOWUP_WINDOW_MS) {
-      sessions.delete(key);
-    }
-  }
-}, 60 * 1000);
-cleanupTimer.unref?.();
-
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -131,45 +110,15 @@ client.once(Events.ClientReady, (c) => {
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
-  const botMentioned = client.user && message.mentions.users.has(client.user.id);
-  const mentorMentionedByPing = message.mentions.users.some(isMentorUser);
-  const mentorMentionedByText = /@mursalin\s+hossain/i.test(message.content);
-  const mentorMentioned = mentorMentionedByPing || mentorMentionedByText;
-
-  let replyToBot = false;
-  if (!botMentioned && !mentorMentioned && client.user && message.reference?.messageId) {
-    try {
-      const referencedMessage = await message.channel.messages.fetch(
-        message.reference.messageId,
-      );
-      replyToBot = referencedMessage.author.id === client.user.id;
-    } catch {
-      replyToBot = false;
-    }
-  }
-
-  const sessionKey = `${message.guildId}:${message.channelId}:${message.author.id}`;
-  const mentionsOtherUser = message.mentions.users.some(
-    (u) => u.id !== client.user?.id && !isMentorUser(u),
-  );
-  const mentionsAnyRole = (message.mentions.roles?.size ?? 0) > 0;
-  const lastActiveAt = sessions.get(sessionKey);
-  const followupActive =
-    !mentionsOtherUser &&
-    !mentionsAnyRole &&
-    typeof lastActiveAt === 'number' &&
-    Date.now() - lastActiveAt <= FOLLOWUP_WINDOW_MS;
-
-  if (!botMentioned && !mentorMentioned && !replyToBot && !followupActive) return;
-
   const cleaned = message.content
     .replace(/<@!?\d+>/g, ' ')
     .replace(/<@&\d+>/g, ' ')
     .replace(/@mursalin\s+hossain/ig, ' ');
   const query = cleaned.trim().toLowerCase();
-  if (!query) return;
 
-  sessions.set(sessionKey, Date.now());
+  if (query.length < 3) return;
+  if (['!', '/', '.', '?', '#'].some((prefix) => message.content.startsWith(prefix))) return;
+
   let answer = answers[query];
 
   if (!answer) {
@@ -199,6 +148,16 @@ client.on(Events.MessageCreate, async (message) => {
   if (answer) {
     await message.reply(answer);
   } else {
+    const questionKeywords = [
+      'ki', 'kivabe', 'kivhabe', 'kobe', 'kothay', 'keno', 'kan', 'help',
+      'sahajjo', 'problem', 'somossa',
+      'কি', 'কী', 'কিভাবে', 'কবে', 'কোথায়', 'কেন', 'সমস্যা', 'সাহায্য',
+    ];
+    const looksLikeQuestion =
+      message.content.includes('?') ||
+      questionKeywords.some((keyword) => query.includes(keyword.toLowerCase()));
+    if (!looksLikeQuestion) return;
+
     await message.reply(
       `${message.author} আপনার প্রশ্নটি পেয়েছি। এর উত্তরটি এই মুহূর্তে আমার কাছে নেই। অনুগ্রহ করে অপেক্ষা করুন, মেন্টর এসে উত্তরটি দিয়ে দেবেন। ধন্যবাদ।`
     );
