@@ -19,14 +19,16 @@ function isMentorUser(u) {
 }
 
 const REMINDER_MESSAGES = [
-  "@everyone ⏰ সময় দ্রুত বয়ে যাচ্ছে! Assignment 9 ও 10 শেষ করে ফেলুন আজই।\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন — ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলেই SCIC-তে যাওয়ার সুযোগ। এই সুযোগ হাতছাড়া করবেন না, job আর income-এর দরজা খুলে যাবে!",
-  "@everyone 🚀 Assignment 9 ও 10 এখনো বাকি? চিন্তা নেই, আজই শুরু করুন!\nAI আর OpenCode-এর সাহায্যে দ্রুত assignment শেষ করে ফেলা যায়। ২৮ ডিসেম্বর (28 December) deadline — শেষ করলেই SCIC, job, income — অনেক কিছুই আপনার হাতের কাছে!",
-  "@everyone 💪 ছোট ছোট করে এগোলেই Assignment 9 ও 10 শেষ হয়ে যাবে।\nAI, OpenCode ব্যবহার করে দ্রুত কাজ এগিয়ে নিন। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করুন — SCIC-তে যাওয়ার সুযোগ, job আর income-এর সম্ভাবনা আপনারই অপেক্ষায়!",
-  "@everyone 🎯 নিজের লক্ষ্য মনে আছে তো? Assignment 9 ও 10 শেষ করা এখনই দরকার।\nOpenCode আর AI ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) deadline পার হওয়ার আগেই শেষ করলে SCIC, career, job আর income — সব সুযোগ আপনার সামনে!",
-  "@everyone 🔥 Deadline কাছাকাছি! Assignment 9 ও 10 শেষ করতে আর দেরি করবেন না।\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলেই SCIC-তে যাওয়ার সুযোগ — এই সুযোগ হাতছাড়া করবেন না, job আর income আপনারই হবে!",
-  "@everyone 🌱 আজ একটু সময় দিন, কাল অনেকটা এগিয়ে যাবেন।\nAssignment 9 ও 10 শেষ করতে AI আর OpenCode আপনার কাজ অনেক সহজ করে দিতে পারে। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করে SCIC-তে যান — job, income আর নিজের ভবিষ্যতের জন্য এটা বড় এক ধাপ!",
-  "@everyone ✨ স্বপ্নের SCIC কাছাকাছি, শুধু Assignment 9 ও 10 শেষ বাকি!\nAI, OpenCode ব্যবহার করে দ্রুত assignment শেষ করে ফেলুন। ২৮ ডিসেম্বর (28 December) deadline — সময়মতো শেষ করলেই job, income আর SCIC-তে যাওয়ার সুযোগ আপনার হাতের মুঠোয়!",
-  "@everyone 🏆 নিজেকে প্রমাণ করার সময় এখনই! Assignment 9 ও 10 শেষ করে ফেলুন।\nAI আর OpenCode-এর সাহায্যে দ্রুত assignment শেষ করা সম্ভব। ২৮ ডিসেম্বর (28 December) এর মধ্যে শেষ করলে SCIC, job আর income — ভালো ভবিষ্যৎ আপনারই অপেক্ষায় আছে!",
+  "@everyone সময় নষ্ট করবেন না। Assignment 9 ও 10 এখনো বাকি?\n২৮ ডিসেম্বর SCIC deadline — আজ থেকেই কাজ শুরু করুন। ⏳",
+  "@everyone শেষ সপ্তাহ চলছে, আর Assignment 9 ও 10 এখনো শেষ হয়নি?\n২৮ ডিসেম্বর SCIC deadline পর্যন্ত হাতে অল্প সময়। এখনই গতি বাড়ান। 🔥",
+  "@everyone ২৮ ডিসেম্বর SCIC deadline মিস করা মানে বড় সুযোগ হাতছাড়া করা।\nAssignment 9 ও 10 শেষ করতে সর্বোচ্চ চেষ্টা করুন — পিছিয়ে থাকার সময় নেই।",
+  "@everyone কাজ জমিয়ে রাখবেন না, শেষ মুহূর্তে চাপ পড়বে।\nAssignment 9 ও 10 এখনই করুন — ২৮ ডিসেম্বর SCIC deadline হাতের কাছে।",
+  "@everyone OpenCode-এর limit শেষ? শুধু reset-এর জন্য বসে থাকবেন না।\nChatGPT, অন্য AI tool বা Antigravity ব্যবহার করে Assignment 9 ও 10 এগিয়ে নিন — ২৮ ডিসেম্বর SCIC deadline ফেলবেন না। 💡",
+  "@everyone পরীক্ষার চাপ থাকলেও দিনে অন্তত ১ ঘণ্টা Assignment 9 ও 10-এর জন্য দিন।\n২৮ ডিসেম্বর SCIC deadline — নিয়মিত ছোট চেষ্টাই আপনাকে শেষ করাবে। 📚",
+  "@everyone Assignment 9 ও 10 জমা দেওয়ার সময় Code: MISSION SCIC লিখতে ভুলবেন না।\n২৮ ডিসেম্বর SCIC deadline — সঠিকভাবে submit করুন, শেষ মুহূর্তে ঝামেলা নয়। ✅",
+  "@everyone আজ যা করতে পারবেন, কালকে ফেলে রাখবেন না।\nAssignment 9 ও 10 শেষ করে ২৮ ডিসেম্বর SCIC deadline-এর আগেই submit করুন।",
+  "@everyone OpenCode limit শেষ হলে থেমে যাবেন না — ChatGPT, অন্য AI tool বা Antigravity দিয়ে কাজ চালিয়ে যান।\nAssignment 9 ও 10 শেষ করতে হবে ২৮ ডিসেম্বর SCIC deadline-এর আগে। ⚙️",
+  "@everyone শেষ সপ্তাহে সর্বোচ্চ চেষ্টা দরকার। Assignment 9 ও 10-এ কোনো কাজ বাকি রাখবেন না।\n২৮ ডিসেম্বর SCIC deadline — এখনই শেষ করুন। 💪",
 ];
 
 // answers.json কে script-এর পাশে খোঁজো, working directory-তে নয়
@@ -123,7 +125,7 @@ async function generateReminderMessage() {
       model,
       contents: `Today's date: ${new Date().toISOString().slice(0, 10)}\n\nKNOWLEDGE:\n${knowledge}\n\nWrite one fresh reminder now.`,
       config: {
-        systemInstruction: "You write one fresh, short Bengali motivational Discord reminder for a coding bootcamp. Must start with @everyone. Remind about Assignment 9 & 10, 28 December SCIC deadline, using AI/OpenCode to finish assignments fast, and job/income motivation. Use the KNOWLEDGE section for accurate dates/rules and today's date. Max 3 short lines. Discord-friendly. At most one emoji. No markdown links. Never mention Gemini or being an AI. Do not invent rules/dates beyond KNOWLEDGE.",
+        systemInstruction: "You write one fresh, short Bengali Discord reminder for a coding bootcamp. Must start with @everyone. Use a realistic, grounded, urgent but encouraging tone—NO fake job/salary/income hype. Remind about Assignment 9 & 10 and the 28 December SCIC deadline; warn not to waste time or leave work for the last moment; mention that if OpenCode limit is over, they can use ChatGPT, other AI tools, or Antigravity instead of waiting. Use KNOWLEDGE for accurate dates/rules and today's date. Max 3 short lines. Discord-friendly. At most one emoji. No markdown links. Never mention Gemini or being an AI. Do not invent rules/dates beyond KNOWLEDGE.",
         maxOutputTokens: 256,
       },
     });

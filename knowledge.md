@@ -54,7 +54,7 @@ Starter Students: Submitted assignment & Assignment 10 not submitted
 ## Assignment 10 — Project Outline
 
 - Website-এ দেওয়া Assignment 10 অথবা 22 December-এ release হওয়া Assignment 10 — যেকোনো একটি করলেই হবে। যেটা সুবিধা সেটা করুন।
-- শুধু 22 December-এর release-টা করতে হবে — এমন নিয়ম নয়। Website-এর টাও valid।
+- শুধু SCIC -এর release-টা করতে হবে — এমন নিয়ম নয়। Website-এর টাও valid।
 - যেকোনো একটি করলেও Code: MISSION SCIC ব্যবহার করে submit করবেন।
 - Project: Bikroy.com-এর মতো used/old product buy-sell platform।
 - Backend: Product collection, Modular Pattern অনুসরণ করে Product CRUD (Create, Read, Update, Delete)।
