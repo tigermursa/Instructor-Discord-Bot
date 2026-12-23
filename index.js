@@ -18,6 +18,16 @@ function isMentorUser(u) {
   );
 }
 
+const ignoredChannelIds = [
+  ...new Set([
+    ...(process.env.IGNORED_CHANNEL_IDS || "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
+    "1580161954742276107",
+  ]),
+];
+
 const REMINDER_MESSAGES = [
   "@everyone সময় নষ্ট করবেন না। Assignment 9 ও 10 এখনো বাকি?\n২৮ ডিসেম্বর SCIC deadline — আজ থেকেই কাজ শুরু করুন। ⏳",
   "@everyone শেষ সপ্তাহ চলছে, আর Assignment 9 ও 10 এখনো শেষ হয়নি?\n২৮ ডিসেম্বর SCIC deadline পর্যন্ত হাতে অল্প সময়। এখনই গতি বাড়ান। 🔥",
@@ -169,6 +179,11 @@ client.once(Events.ClientReady, async (c) => {
 
   let lastReminderIndex = -1;
   async function sendReminder() {
+    if (ignoredChannelIds.includes(REMINDER_CHANNEL_ID)) {
+      console.log("Reminder skipped: channel is in IGNORED_CHANNEL_IDS.");
+      return;
+    }
+
     let reminderText = await generateReminderMessage();
 
     if (!reminderText) {
@@ -231,6 +246,7 @@ client.once(Events.ClientReady, async (c) => {
 
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
+  if (ignoredChannelIds.includes(message.channelId)) return;
 
   const botMentioned = !!client.user && message.mentions.users.has(client.user.id);
   const mentorMentioned =
